@@ -62,11 +62,7 @@ public class AdminProductosPanel extends JPanel {
         header.add(ayuda, BorderLayout.SOUTH);
 
         JTable tabla = new JTable(modelo);
-        tabla.setRowHeight(32);
-        tabla.setFont(UiTheme.TEXTO_BASE);
-        tabla.setShowGrid(false);
-        tabla.setIntercellSpacing(new Dimension(0, 0));
-        tabla.getTableHeader().setFont(UiTheme.TEXTO_NEGRITA);
+        UiKit.estilizarTabla(tabla);
         tabla.getColumnModel().getColumn(2).setCellRenderer(rendererStock());
         tabla.getColumnModel().getColumn(3).setCellRenderer(rendererUmbral());
         tabla.getColumnModel().getColumn(4).setCellRenderer(rendererDisponible());
@@ -85,6 +81,7 @@ public class AdminProductosPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(tabla);
         scroll.setBorder(BorderFactory.createLineBorder(UiTheme.BORDE));
         scroll.getViewport().setBackground(UiTheme.TARJETA);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
 
         add(header, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
@@ -100,7 +97,7 @@ public class AdminProductosPanel extends JPanel {
                 // Mismo criterio que el hilo de vigilancia del backend:
                 // "bajo" = stock < umbral efectivo del producto.
                 int umbral = row < productos.size() ? umbralEfectivo(productos.get(row)) : umbralGlobal;
-                c.setForeground(stock == 0 ? UiTheme.PELIGRO : stock < umbral ? UiTheme.ACENTO_OSCURO : UiTheme.TEXTO);
+                c.setForeground(stock == 0 ? UiTheme.PELIGRO : stock < umbral ? UiTheme.ACENTO_TEXTO : UiTheme.TEXTO);
                 return c;
             }
         };

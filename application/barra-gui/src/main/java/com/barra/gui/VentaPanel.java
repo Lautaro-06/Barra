@@ -34,7 +34,7 @@ public class VentaPanel extends JPanel {
     private final JPanel grillaProductos = new JPanel(new GridLayout(0, 3, 12, 12));
     private final JPanel listaCarrito = new JPanel();
     private final JLabel totalLabel = new JLabel(UiTheme.moneda(0));
-    private final JTextField notaField = new JTextField();
+    private final JTextField notaField = new UiKit.Campo("Nota para cocina (opcional)");
     private final RoundButton confirmarBtn =
             new RoundButton("Confirmar pedido", UiTheme.EXITO, UiTheme.EXITO_OSCURO);
 
@@ -73,12 +73,13 @@ public class VentaPanel extends JPanel {
     }
 
     private JComponent construirPanelCarrito() {
-        RoundedPanel panel = new RoundedPanel(new BorderLayout(0, 12), 16);
-        panel.setPreferredSize(new Dimension(300, 0));
-        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        RoundedPanel panel = new RoundedPanel(new BorderLayout(0, 12), 18).setSombra(true);
+        panel.setPreferredSize(new Dimension(330, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 22));
 
         JLabel titulo = new JLabel("Pedido actual");
         titulo.setFont(UiTheme.SUBTITULO);
+        titulo.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
 
         listaCarrito.setOpaque(false);
         JScrollPane scrollCarrito = new JScrollPane(listaCarrito);
@@ -86,9 +87,8 @@ public class VentaPanel extends JPanel {
         scrollCarrito.setOpaque(false);
         scrollCarrito.getViewport().setOpaque(false);
 
-        notaField.setBorder(BorderFactory.createTitledBorder("Nota (opcional)"));
         notaField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        notaField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        notaField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         JPanel totalPanel = new JPanel(new BorderLayout());
         totalPanel.setOpaque(false);
@@ -186,18 +186,19 @@ public class VentaPanel extends JPanel {
         JPanel fila = new JPanel(new BorderLayout(8, 0));
         fila.setOpaque(false);
         fila.setAlignmentX(Component.LEFT_ALIGNMENT);
-        fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
 
-        JLabel nombre = new JLabel("<html><body style='width:90px'>" + UiTheme.escapeHtml(item.producto.nombre) + "</body></html>");
-        nombre.setFont(UiTheme.TEXTO_BASE);
+        JLabel nombre = new JLabel("<html><body style='width:120px'>" + UiTheme.escapeHtml(item.producto.nombre)
+                + "<br><span style='color:#7E8390;font-size:10px'>" + UiTheme.moneda(item.subtotal()) + "</span></body></html>");
+        nombre.setFont(UiTheme.TEXTO_MEDIO);
 
         JPanel controles = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         controles.setOpaque(false);
-        JButton menos = botonMini("–");
+        JButton menos = UiKit.botonIcono("–");
         JLabel cantidadLbl = new JLabel(String.valueOf(item.cantidad));
         cantidadLbl.setFont(UiTheme.TEXTO_NEGRITA);
-        JButton mas = botonMini("+");
-        JButton sacar = botonMini("x");
+        JButton mas = UiKit.botonIcono("+");
+        JButton sacar = UiKit.botonIcono("×");
 
         menos.addActionListener(e -> cambiarCantidad(item.producto.id, -1));
         mas.addActionListener(e -> cambiarCantidad(item.producto.id, +1));
@@ -211,14 +212,6 @@ public class VentaPanel extends JPanel {
         fila.add(nombre, BorderLayout.CENTER);
         fila.add(controles, BorderLayout.EAST);
         return fila;
-    }
-
-    private JButton botonMini(String texto) {
-        JButton b = new JButton(texto);
-        b.setMargin(new Insets(2, 6, 2, 6));
-        b.setFocusPainted(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return b;
     }
 
     private void confirmarPedido() {

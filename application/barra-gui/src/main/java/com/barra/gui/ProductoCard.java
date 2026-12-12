@@ -26,9 +26,9 @@ public final class ProductoCard {
     private ProductoCard() {}
 
     public static JComponent crear(Producto p, Consumer<Producto> alTocar) {
-        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(), 14);
-        tarjeta.setPreferredSize(new Dimension(150, 92));
-        tarjeta.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(), 16).setSombra(true);
+        tarjeta.setPreferredSize(new Dimension(150, 104));
+        tarjeta.setBorder(BorderFactory.createEmptyBorder(12, 14, 14, 14));
 
         boolean vendible = p.disponible && p.stock > 0;
 
@@ -39,7 +39,7 @@ public final class ProductoCard {
 
         JLabel precio = new JLabel(UiTheme.moneda(p.precio));
         precio.setFont(UiTheme.SUBTITULO);
-        precio.setForeground(UiTheme.ACENTO_OSCURO);
+        precio.setForeground(UiTheme.ACENTO_TEXTO);
         precio.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         String estadoTxt;
@@ -52,7 +52,7 @@ public final class ProductoCard {
         }
         JLabel estadoLbl = new JLabel(estadoTxt);
         estadoLbl.setFont(UiTheme.TEXTO_BASE.deriveFont(11f));
-        estadoLbl.setForeground(!vendible ? UiTheme.PELIGRO : (p.stock < 5 ? UiTheme.ACENTO_OSCURO : UiTheme.MUTED));
+        estadoLbl.setForeground(!vendible ? UiTheme.PELIGRO : (p.stock < 5 ? UiTheme.ACENTO_TEXTO : UiTheme.MUTED));
         estadoLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel textos = new JPanel();
@@ -66,13 +66,13 @@ public final class ProductoCard {
         tarjeta.add(textos, BorderLayout.CENTER);
 
         if (!vendible) {
-            tarjeta.setColorFondo(new Color(0xF2, 0xF2, 0xF4));
+            tarjeta.setColorFondo(new Color(0xF1, 0xF1, 0xEE));
         } else {
             tarjeta.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             tarjeta.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    tarjeta.setColorFondo(new Color(0xFF, 0xF1, 0xE8));
+                    tarjeta.setColorFondo(new Color(0xFF, 0xF4, 0xEC));
                 }
 
                 @Override

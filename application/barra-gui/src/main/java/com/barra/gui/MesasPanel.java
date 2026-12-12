@@ -75,20 +75,20 @@ public class MesasPanel extends JPanel {
     }
 
     private JComponent crearTarjetaMesa(Mesa mesa) {
-        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(), 14);
-        tarjeta.setPreferredSize(new Dimension(160, 110));
-        tarjeta.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(), 16).setSombra(true);
+        tarjeta.setPreferredSize(new Dimension(160, 116));
+        tarjeta.setBorder(BorderFactory.createEmptyBorder(16, 16, 18, 16));
         tarjeta.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         boolean ocupada = mesa.ocupada();
-        tarjeta.setColorBorde(ocupada ? UiTheme.ACENTO : UiTheme.EXITO);
+        tarjeta.setColorBorde(ocupada ? UiTheme.ACENTO : new Color(0x2F, 0x9E, 0x63, 110));
 
         JLabel nombre = new JLabel(mesa.nombre);
         nombre.setFont(UiTheme.SUBTITULO);
 
         JLabel estado = new JLabel(ocupada ? "Ocupada" : "Libre");
         estado.setFont(UiTheme.TEXTO_BASE);
-        estado.setForeground(ocupada ? UiTheme.ACENTO_OSCURO : UiTheme.EXITO_OSCURO);
+        estado.setForeground(ocupada ? UiTheme.ACENTO_TEXTO : UiTheme.EXITO_OSCURO);
 
         JLabel total = new JLabel(ocupada ? UiTheme.moneda(mesa.totalActual) : " ");
         total.setFont(UiTheme.TEXTO_NEGRITA);
@@ -107,7 +107,7 @@ public class MesasPanel extends JPanel {
         tarjeta.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                tarjeta.setColorFondo(new Color(0xF7, 0xF8, 0xFA));
+                tarjeta.setColorFondo(new Color(0xFB, 0xFA, 0xF7));
             }
 
             @Override

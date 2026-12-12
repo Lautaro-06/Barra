@@ -37,9 +37,10 @@ public class MainWindow extends JFrame {
     private final CocinaPanel cocinaPanel = new CocinaPanel(api, this::refrescarDatos);
     private final AdminPanel adminPanel = new AdminPanel(api, this::refrescarDatos);
 
-    private final JLabel estadoDot = new JLabel("●");
+    private final JComponent estadoDot = UiKit.punto(UiTheme.PELIGRO, 8);
     private final JLabel estadoTexto = new JLabel("Conectando...");
     private final JLabel marcaTexto = new JLabel("Barra");
+    private final ActualizacionPanel actualizacion = new ActualizacionPanel();
 
     public MainWindow() {
         super("Barra");
@@ -67,14 +68,16 @@ public class MainWindow extends JFrame {
         // meter WebSockets todavía a esta primera versión de la GUI.
         Timer timer = new Timer(4000, e -> refrescarDatos());
         timer.start();
+
+        actualizacion.iniciar();
     }
 
     private JComponent construirBarraLateral() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(UiTheme.SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(190, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(20, 16, 16, 16));
+        sidebar.setPreferredSize(new Dimension(204, 0));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(24, 16, 18, 16));
 
         JPanel marca = new JPanel();
         marca.setOpaque(false);
@@ -87,29 +90,40 @@ public class MainWindow extends JFrame {
         marca.add(logo);
         marca.add(marcaTexto);
         sidebar.add(marca);
-        sidebar.add(Box.createVerticalStrut(28));
+        sidebar.add(Box.createVerticalStrut(34));
 
         sidebar.add(crearBotonNav("Vender", AppIcons.vender(Color.WHITE), "vender"));
-        sidebar.add(Box.createVerticalStrut(8));
+        sidebar.add(Box.createVerticalStrut(6));
         sidebar.add(crearBotonNav("Mesas", AppIcons.mesas(Color.WHITE), "mesas"));
-        sidebar.add(Box.createVerticalStrut(8));
+        sidebar.add(Box.createVerticalStrut(6));
         sidebar.add(crearBotonNav("Cocina", AppIcons.cocina(Color.WHITE), "cocina"));
-        sidebar.add(Box.createVerticalStrut(8));
+        sidebar.add(Box.createVerticalStrut(6));
         sidebar.add(crearBotonNav("Admin", AppIcons.admin(Color.WHITE), "admin"));
 
         sidebar.add(Box.createVerticalGlue());
+
+        sidebar.add(actualizacion);
+        sidebar.add(Box.createVerticalStrut(12));
 
         JPanel estadoPanel = new JPanel();
         estadoPanel.setOpaque(false);
         estadoPanel.setLayout(new BoxLayout(estadoPanel, BoxLayout.X_AXIS));
         estadoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         estadoDot.setForeground(UiTheme.PELIGRO);
-        estadoTexto.setForeground(new Color(0xB8, 0xBA, 0xC4));
+        estadoTexto.setForeground(new Color(0xB4, 0xB7, 0xC3));
         estadoTexto.setFont(UiTheme.TEXTO_BASE.deriveFont(11f));
         estadoPanel.add(estadoDot);
-        estadoPanel.add(Box.createHorizontalStrut(6));
+        estadoPanel.add(Box.createHorizontalStrut(8));
+        estadoPanel.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 0));
         estadoPanel.add(estadoTexto);
         sidebar.add(estadoPanel);
+
+        JLabel version = new JLabel("Barra " + AppVersion.actual());
+        version.setFont(UiTheme.TEXTO_BASE.deriveFont(11f));
+        version.setForeground(new Color(0x6B, 0x6E, 0x7B));
+        version.setAlignmentX(Component.LEFT_ALIGNMENT);
+        version.setBorder(BorderFactory.createEmptyBorder(6, 14, 0, 0));
+        sidebar.add(version);
 
         return sidebar;
     }

@@ -39,7 +39,7 @@ public class CuentaMesaDialog extends JDialog {
     private final JPanel listaCarrito = new JPanel();
     private final JLabel totalRondaLabel = new JLabel(UiTheme.moneda(0));
     private final JLabel totalMesaLabel = new JLabel(UiTheme.moneda(0));
-    private final JTextField notaField = new JTextField();
+    private final JTextField notaField = new UiKit.Campo("Nota para cocina (opcional)");
     private final RoundButton agregarBtn = new RoundButton("Agregar a la cuenta", UiTheme.EXITO, UiTheme.EXITO_OSCURO);
     private final RoundButton cerrarCuentaBtn = new RoundButton("Cerrar cuenta y generar ticket", UiTheme.ACENTO, UiTheme.ACENTO_OSCURO);
 
@@ -130,9 +130,8 @@ public class CuentaMesaDialog extends JDialog {
         centro.add(nuevaRondaLbl, BorderLayout.NORTH);
         centro.add(scrollCarrito, BorderLayout.CENTER);
 
-        notaField.setBorder(BorderFactory.createTitledBorder("Nota (opcional)"));
         notaField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        notaField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        notaField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         JPanel totalRondaPanel = new JPanel(new BorderLayout());
         totalRondaPanel.setOpaque(false);
@@ -297,11 +296,11 @@ public class CuentaMesaDialog extends JDialog {
 
         JPanel controles = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         controles.setOpaque(false);
-        JButton menos = botonMini("–");
+        JButton menos = UiKit.botonIcono("–");
         JLabel cantidadLbl = new JLabel(String.valueOf(item.cantidad));
         cantidadLbl.setFont(UiTheme.TEXTO_NEGRITA);
-        JButton mas = botonMini("+");
-        JButton sacar = botonMini("x");
+        JButton mas = UiKit.botonIcono("+");
+        JButton sacar = UiKit.botonIcono("×");
 
         menos.addActionListener(e -> cambiarCantidad(item.producto.id, -1));
         mas.addActionListener(e -> cambiarCantidad(item.producto.id, +1));
@@ -315,14 +314,6 @@ public class CuentaMesaDialog extends JDialog {
         fila.add(nombre, BorderLayout.CENTER);
         fila.add(controles, BorderLayout.EAST);
         return fila;
-    }
-
-    private JButton botonMini(String texto) {
-        JButton b = new JButton(texto);
-        b.setMargin(new Insets(2, 6, 2, 6));
-        b.setFocusPainted(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return b;
     }
 
     private void agregarRonda() {

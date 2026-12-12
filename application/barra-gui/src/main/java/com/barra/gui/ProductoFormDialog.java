@@ -34,7 +34,7 @@ public class ProductoFormDialog extends JDialog {
     private final JTextField precioField = campoTexto();
     private final JTextField stockField = campoTexto();
     private final JTextField umbralField = campoTexto();
-    private final JCheckBox disponibleCheck = new JCheckBox("Disponible para vender");
+    private final JCheckBox disponibleCheck = UiKit.estilizarCheck(new JCheckBox("Disponible para vender"));
 
     public ProductoFormDialog(Window parent, String titulo, Producto existente, Guardador guardador) {
         super(parent, titulo, ModalityType.APPLICATION_MODAL);
@@ -131,13 +131,9 @@ public class ProductoFormDialog extends JDialog {
     }
 
     private static JTextField campoTexto() {
-        JTextField t = new JTextField();
-        t.setFont(UiTheme.TEXTO_BASE);
+        JTextField t = new UiKit.Campo();
         t.setAlignmentX(Component.LEFT_ALIGNMENT);
-        t.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        t.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UiTheme.BORDE),
-                BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+        t.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         return t;
     }
 

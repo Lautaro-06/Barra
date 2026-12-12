@@ -45,8 +45,7 @@ public class CocinaPanel extends JPanel {
         contenedor.setLayout(new BoxLayout(contenedor, BoxLayout.Y_AXIS));
         contenedor.setOpaque(false);
 
-        JLabel punto = new JLabel("●");
-        punto.setForeground(indicador);
+        JComponent punto = UiKit.punto(indicador, 9);
 
         JLabel label = new JLabel(titulo);
         label.setFont(UiTheme.SUBTITULO);
@@ -110,9 +109,10 @@ public class CocinaPanel extends JPanel {
     }
 
     private JComponent crearTarjeta(Pedido pedido) {
-        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(0, 6), 12);
-        tarjeta.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
-        tarjeta.setColorBorde(UiTheme.colorEstado(pedido.estado));
+        RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(0, 6), 16).setSombra(true);
+        tarjeta.setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
+        Color e = UiTheme.colorEstado(pedido.estado);
+        tarjeta.setColorBorde(new Color(e.getRed(), e.getGreen(), e.getBlue(), 120));
 
         String encabezadoTxt = "Pedido #" + pedido.id + " · " + horaCorta(pedido.fecha);
         if (pedido.mesaNombre != null) {
@@ -133,7 +133,7 @@ public class CocinaPanel extends JPanel {
 
         JLabel total = new JLabel(UiTheme.moneda(pedido.total));
         total.setFont(UiTheme.TEXTO_NEGRITA);
-        total.setForeground(UiTheme.ACENTO_OSCURO);
+        total.setForeground(UiTheme.ACENTO_TEXTO);
 
         JPanel centro = new JPanel();
         centro.setOpaque(false);
@@ -158,7 +158,7 @@ public class CocinaPanel extends JPanel {
         envoltorio.setOpaque(false);
         envoltorio.setAlignmentX(Component.LEFT_ALIGNMENT);
         envoltorio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
-        envoltorio.setBorder(BorderFactory.createEmptyBorder(0, 0, 12, 0));
+        envoltorio.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 8));
         envoltorio.add(tarjeta, BorderLayout.CENTER);
         return envoltorio;
     }

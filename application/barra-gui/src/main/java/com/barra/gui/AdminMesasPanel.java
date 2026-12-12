@@ -25,7 +25,7 @@ public class AdminMesasPanel extends JPanel {
     private final Runnable alCambiar;
 
     private final JPanel lista = new JPanel();
-    private final JTextField nombreField = new JTextField();
+    private final JTextField nombreField = new UiKit.Campo("Nombre de la mesa");
 
     public AdminMesasPanel(ApiClient api, Runnable alCambiar) {
         super(new BorderLayout(0, 12));
@@ -36,10 +36,8 @@ public class AdminMesasPanel extends JPanel {
         JLabel titulo = new JLabel("Mesas del salón");
         titulo.setFont(UiTheme.SUBTITULO);
 
-        nombreField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UiTheme.BORDE),
-                BorderFactory.createEmptyBorder(6, 8, 6, 8)));
-        nombreField.setPreferredSize(new Dimension(160, 32));
+        nombreField.setPreferredSize(new Dimension(190, 38));
+        nombreField.setMaximumSize(new Dimension(190, 38));
 
         RoundButton agregarBtn = new RoundButton("+ Agregar mesa", UiTheme.ACENTO, UiTheme.ACENTO_OSCURO);
         agregarBtn.addActionListener(e -> agregarMesa());
@@ -61,6 +59,7 @@ public class AdminMesasPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(lista);
         scroll.setBorder(BorderFactory.createLineBorder(UiTheme.BORDE));
         scroll.getViewport().setBackground(UiTheme.TARJETA);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
 
         add(header, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
@@ -81,15 +80,15 @@ public class AdminMesasPanel extends JPanel {
         fila.setBackground(UiTheme.TARJETA);
         fila.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UiTheme.BORDE),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
-        fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
 
         JLabel nombre = new JLabel(mesa.nombre);
         nombre.setFont(UiTheme.TEXTO_NEGRITA);
 
         JLabel estado = new JLabel(mesa.ocupada() ? "Ocupada" : "Libre");
         estado.setFont(UiTheme.TEXTO_BASE);
-        estado.setForeground(mesa.ocupada() ? UiTheme.ACENTO_OSCURO : UiTheme.EXITO_OSCURO);
+        estado.setForeground(mesa.ocupada() ? UiTheme.ACENTO_TEXTO : UiTheme.EXITO_OSCURO);
         estado.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
 
         JPanel izquierda = new JPanel();

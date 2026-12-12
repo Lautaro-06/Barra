@@ -6,6 +6,29 @@ Todos los cambios importantes de Barra. Formato basado en
 
 ## [Sin publicar]
 
+## [1.1.0] — 2026-12-12
+
+### Agregado
+
+- **Actualizaciones automáticas.** La aplicación revisa los Releases de GitHub al abrir y cada 6 horas.
+  Si hay una versión nueva, aparece una tarjeta en el menú lateral con las novedades y un botón
+  "Actualizar". Antes de instalar se verifica el tamaño y el SHA-256 de cada archivo contra
+  `SHA256SUMS.txt`, y se descarga solo desde GitHub por https. Los datos del local no se tocan.
+- **Publicación de versiones en GitHub Actions** (`.github/workflows/release.yml`): al subir un tag
+  `vX.Y.Z` compila la GUI, empaqueta el backend con PyInstaller, prueba que arranque y publica el
+  Release con los dos archivos y las sumas de verificación.
+- **Integración continua** (`.github/workflows/ci.yml`): compila y prueba la app y la web en cada PR.
+- **Página de presentación** nueva en la web (funciones, capturas, pasos, planes y preguntas frecuentes).
+- La página de **descarga** lee la última versión publicada en GitHub (versión, fecha, novedades,
+  enlaces y tamaños) y usa los archivos incluidos en la web si GitHub no responde.
+
+### Cambiado
+
+- **Nuevo diseño de la app de escritorio:** tipografía Plus Jakarta Sans incluida en el programa,
+  aspecto propio igual en cualquier PC, tarjetas con sombra suave, campos de texto, casillas,
+  tablas y barras de desplazamiento rediseñados, y la versión visible en el menú lateral.
+- La web usa la paleta naranja y carbón de la marca.
+
 ### Corregido
 
 - Eliminar una mesa que ya tuvo cuentas respondía error 500 (DEF-01). Ahora la baja es lógica

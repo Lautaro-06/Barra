@@ -38,15 +38,15 @@ public class AdminConfiguracionPanel extends JPanel {
     private final JTextField telefonoField = campoTexto();
 
     private final JTextField umbralGlobalField = campoTexto();
-    private final JCheckBox emailHabilitadoCheck = new JCheckBox("Enviar alertas de stock bajo por email");
+    private final JCheckBox emailHabilitadoCheck = UiKit.estilizarCheck(new JCheckBox("Enviar alertas de stock bajo por email"));
     private final JTextField emailDestinoField = campoTexto();
     private final JLabel emailDestinoAyuda = ayuda("");
     private final JTextField smtpHostField = campoTexto();
     private final JTextField smtpPortField = campoTexto();
     private final JTextField smtpUsuarioField = campoTexto();
-    private final JPasswordField smtpPasswordField = new JPasswordField();
+    private final JPasswordField smtpPasswordField = new UiKit.Clave();
     private final JLabel smtpPasswordAyuda = ayuda("");
-    private final JCheckBox resumenHabilitadoCheck = new JCheckBox("Enviar resumen diario de ventas por email");
+    private final JCheckBox resumenHabilitadoCheck = UiKit.estilizarCheck(new JCheckBox("Enviar resumen diario de ventas por email"));
     private final JTextField resumenHoraField = campoTexto();
 
     private final RoundButton probarEmailBtn = new RoundButton("Enviar email de prueba", UiTheme.INFO,
@@ -329,18 +329,14 @@ public class AdminConfiguracionPanel extends JPanel {
     }
 
     private static JTextField campoTexto() {
-        JTextField field = new JTextField();
+        JTextField field = new UiKit.Campo();
         estilizar(field);
         return field;
     }
 
     private static void estilizar(JTextField field) {
-        field.setFont(UiTheme.TEXTO_BASE);
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
-        field.setMaximumSize(new Dimension(320, 34));
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UiTheme.BORDE),
-                BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+        field.setMaximumSize(new Dimension(340, 38));
     }
 
     private static JComponent checkBox(JCheckBox check) {

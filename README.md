@@ -10,7 +10,7 @@ Se vende con licencia a través de una web propia.
 Proyecto de **Programación sobre Redes — Grupo 1**: Sofía Power (Scrum Master), Mauro Beltrán,
 Lautaro Palombo y Thomas Barrera Fuentes.
 
-**Versión actual:** 1.0.0 — ver [CHANGELOG](CHANGELOG.md).
+**Versión actual:** 1.1.0 — ver [CHANGELOG](CHANGELOG.md).
 
 ![Pantalla Vender](docs/img/manual/01-vender-pedido.png)
 
@@ -46,7 +46,7 @@ instalación, primer uso, uso diario, reportes y problemas frecuentes.
 | Parte | Cómo levantarla | Queda en |
 |---|---|---|
 | Backend local | `cd application/barra-backend` → `python -m venv venv` → activar → `pip install -r requirements.txt` → `python run_backend.py` | `http://127.0.0.1:8000` (API en `/docs`) |
-| GUI | `cd application/barra-gui` → `mvn package` → `java -jar target/barra-gui-1.0.0.jar` | Ventana de escritorio |
+| GUI | `cd application/barra-gui` → `mvn package` → `java -jar target/barra-gui-1.1.0.jar` | Ventana de escritorio |
 | Backend web | `cd barraPagina/barraWebBackend` → `npm ci` → `.env` desde `.env.example` → `npm run dev` | `http://localhost:4000/api` |
 | Web de venta | `cd barraPagina/barraWeb` → `npm ci` → `npm run dev` | `http://localhost:5173` |
 

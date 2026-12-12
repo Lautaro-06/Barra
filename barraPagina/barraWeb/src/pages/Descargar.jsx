@@ -2,28 +2,8 @@ import Header from "../components/header.jsx";
 import Footer from "../components/footer.jsx";
 import Card from "../components/card.jsx";
 import Button from "../components/button.jsx";
-
-const VERSION = "1.0.0";
-
-// Los archivos se sirven desde public/downloads/. Al publicar una versión
-// nueva se reemplazan ahí y se actualiza esta lista (nombre y tamaño).
-const ARCHIVOS = [
-  {
-    nombre: "Servidor de Barra",
-    descripcion:
-      "Guarda los productos, pedidos y ventas de tu local. Tiene que estar abierto mientras usás Barra.",
-    archivo: `barra-backend-v${VERSION}.exe`,
-    requisito: "Windows de 64 bits",
-    tamaño: "18,9 MB",
-  },
-  {
-    nombre: "Aplicación de Barra",
-    descripcion: "Las pantallas de caja, mesas, cocina y administración del local.",
-    archivo: `barra-gui-v${VERSION}.jar`,
-    requisito: "Java 17 o superior",
-    tamaño: "101 KB",
-  },
-];
+import { useEffect, useState } from "react";
+import { ultimaVersion, RESPALDO, formatearTamano, formatearFecha, viñetas } from "../services/releases.js";
 
 function IconoDescarga() {
   return (
@@ -47,7 +27,33 @@ function Archivo({ nombre }) {
 }
 
 export default function Descargar() {
+  const [release, setRelease] = useState(RESPALDO);
+  const [buscando, setBuscando] = useState(true);
+
+  useEffect(() => {
+    ultimaVersion()
+      .then(setRelease)
+      .finally(() => setBuscando(false));
+  }, []);
+
+  const ARCHIVOS = [
+    {
+      nombre: "Servidor de Barra",
+      descripcion:
+        "Guarda los productos, pedidos y ventas de tu local. Tiene que estar abierto mientras usás Barra.",
+      archivo: release.servidor,
+      requisito: "Windows de 64 bits",
+    },
+    {
+      nombre: "Aplicación de Barra",
+      descripcion: "Las pantallas de caja, mesas, cocina y administración del local.",
+      archivo: release.aplicacion,
+      requisito: "Java 17 o superior",
+    },
+  ];
   const [servidor, aplicacion] = ARCHIVOS;
+  const novedades = viñetas(release.notas);
+  const fecha = formatearFecha(release.fecha);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -59,31 +65,51 @@ export default function Descargar() {
         </span>
         <h1 className="mt-4 text-3xl font-bold text-primary">Descargá Barra</h1>
         <p className="mt-2 text-muted">
-          Versión {VERSION}. Son dos archivos: el servidor, que guarda los datos de tu local, y la
+          Versión {release.version}
+          {fecha ? ` · publicada el ${fecha}` : ""}. Son dos archivos: el servidor, que guarda los datos de tu local, y la
           aplicación que usan la caja y la cocina. Descargá los dos.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {ARCHIVOS.map((item) => (
-            <Card key={item.archivo} className="flex flex-col gap-4">
+            <Card key={item.archivo.nombre} className="flex flex-col gap-4">
               <div>
                 <h2 className="text-lg font-bold text-primary">{item.nombre}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  {item.requisito} · {item.tamaño}
+                  {item.requisito} · {formatearTamano(item.archivo.tamano)}
                 </p>
                 <p className="mt-3 text-sm text-text">{item.descripcion}</p>
                 <p className="mt-3">
-                  <Archivo nombre={item.archivo} />
+                  <Archivo nombre={item.archivo.nombre} />
                 </p>
               </div>
 
-              <Button as="a" href={`/downloads/${item.archivo}`} download className="mt-auto">
+              <Button as="a" href={item.archivo.url} download className="mt-auto">
                 <IconoDescarga />
                 Descargar
               </Button>
             </Card>
           ))}
         </div>
+
+        {novedades.length > 0 && (
+          <Card className="mt-10">
+            <h2 className="text-lg font-bold text-primary">Novedades de la {release.version}</h2>
+            <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-text">
+              {novedades.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+            <a
+              href={release.pagina}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-block text-sm font-semibold text-cta hover:text-cta-hover"
+            >
+              Ver todas las versiones
+            </a>
+          </Card>
+        )}
 
         <Card className="mt-10">
           <h2 className="text-lg font-bold text-primary">Cómo instalarlo</h2>
@@ -106,14 +132,18 @@ export default function Descargar() {
               automáticas.
             </li>
             <li>
-              Abrí <Archivo nombre={servidor.archivo} />. Se abre una ventana de consola: dejala abierta
+              Abrí <Archivo nombre={servidor.archivo.nombre} />. Se abre una ventana de consola: dejala abierta
               mientras uses Barra. Si Windows muestra "Windows protegió tu PC", tocá "Más información"
               y después "Ejecutar de todas formas".
             </li>
             <li>
-              Abrí <Archivo nombre={aplicacion.archivo} /> con doble clic. Abajo del menú lateral tiene
+              Abrí <Archivo nombre={aplicacion.archivo.nombre} /> con doble clic. Abajo del menú lateral tiene
               que decir "Backend conectado". Si dice "Backend caído", revisá que la ventana del paso
               anterior siga abierta.
+            </li>
+            <li>
+              Listo. Desde ahora Barra se actualiza sola: cuando haya una versión nueva aparece un aviso
+              en el menú lateral y la instalás con un clic. Tus datos no se tocan.
             </li>
           </ol>
         </Card>

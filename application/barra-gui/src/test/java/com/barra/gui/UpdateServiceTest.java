@@ -39,6 +39,7 @@ public class UpdateServiceTest {
         versiones();
         release();
         hashes();
+        notas();
         descarga();
         System.out.println(total - fallas + " de " + total + " pruebas OK");
         if (fallas > 0) System.exit(1);
@@ -90,6 +91,29 @@ public class UpdateServiceTest {
         chequear("lee el hash de un archivo", UpdateService.hashEsperado(sumas, "barra-gui-v1.2.0.jar").orElse("").equals(h));
         chequear("lee el hash con asterisco y lo pasa a minúsculas", UpdateService.hashEsperado(sumas, "barra-backend-v1.2.0.exe").orElse("").equals("b".repeat(64)));
         chequear("un archivo que no figura no tiene hash", UpdateService.hashEsperado(sumas, "otro.jar").isEmpty());
+    }
+
+    private static void notas() {
+        String md = """
+                ### Agregado
+
+                - **Actualizaciones automáticas.** La aplicación revisa los Releases
+                  de GitHub (`release.yml`) al abrir.
+                - Ver [la guía](https://example.com/guia).
+
+                ### Corregido
+
+                * Otra cosa.
+                """;
+        String texto = UpdateService.notasEnTexto(md);
+        chequear("las notas no muestran #, ** ni `", !texto.contains("#") && !texto.contains("**") && !texto.contains("`"));
+        chequear("una viñeta cortada en dos renglones queda entera",
+                texto.contains("• Actualizaciones automáticas. La aplicación revisa los Releases de GitHub (release.yml) al abrir."));
+        chequear("de un enlace queda solo el texto", texto.contains("• Ver la guía.") && !texto.contains("http"));
+        chequear("los títulos quedan separados", texto.equals(
+                "Agregado\n• Actualizaciones automáticas. La aplicación revisa los Releases de GitHub (release.yml) al abrir.\n"
+                        + "• Ver la guía.\n\nCorregido\n• Otra cosa."));
+        chequear("sin notas no queda nada", UpdateService.notasEnTexto(null).isEmpty());
     }
 
     private static String sha(byte[] datos) throws Exception {

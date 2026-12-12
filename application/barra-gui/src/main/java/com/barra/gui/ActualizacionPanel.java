@@ -192,7 +192,7 @@ public class ActualizacionPanel extends RoundedPanel {
     }
 
     private static String resumirNotas(String notas) {
-        String limpio = notas == null ? "" : notas.replace("\r", "").trim();
+        String limpio = UpdateService.notasEnTexto(notas);
         if (limpio.isEmpty()) return "Mejoras y correcciones.";
         return limpio.length() > 1500 ? limpio.substring(0, 1500) + "…" : limpio;
     }

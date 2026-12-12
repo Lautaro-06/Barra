@@ -185,6 +185,57 @@ public final class UiKit {
         }
     }
 
+    // ---------- Texto en renglones ----------
+
+    /**
+     * Parte {@code texto} en renglones que entran en {@code ancho} píxeles con la fuente de
+     * {@code fm}, como mucho {@code maxRenglones}; si no entra todo, el último termina en "…".
+     *
+     * Se usa en lugar de {@code <body style='width:…px'>}: Swing multiplica los px de CSS por
+     * 1,3, así que el texto no saltaba de renglón a tiempo y quedaba cortado contra el borde.
+     */
+    public static java.util.List<String> partirEnRenglones(String texto, FontMetrics fm, int ancho, int maxRenglones) {
+        java.util.List<String> renglones = new ArrayList<>();
+        StringBuilder actual = new StringBuilder();
+        for (String palabra : (texto == null ? "" : texto.trim()).split("\\s+")) {
+            if (palabra.isEmpty()) continue;
+            String conPalabra = actual.length() == 0 ? palabra : actual + " " + palabra;
+            if (fm.stringWidth(conPalabra) <= ancho) {
+                actual.setLength(0);
+                actual.append(conPalabra);
+                continue;
+            }
+            if (actual.length() > 0) {
+                renglones.add(actual.toString());
+                actual.setLength(0);
+            }
+            String resto = palabra;
+            while (fm.stringWidth(resto) > ancho) {         // una palabra sola más ancha que el renglón
+                int n = letrasQueEntran(resto, fm, ancho);
+                renglones.add(resto.substring(0, n));
+                resto = resto.substring(n);
+            }
+            actual.append(resto);
+        }
+        if (actual.length() > 0) renglones.add(actual.toString());
+        if (renglones.size() <= maxRenglones) return renglones;
+
+        java.util.List<String> recortados = new ArrayList<>(renglones.subList(0, maxRenglones));
+        String ultimo = recortados.get(maxRenglones - 1);
+        while (!ultimo.isEmpty() && fm.stringWidth(ultimo + "…") > ancho) {
+            ultimo = ultimo.substring(0, ultimo.length() - 1);
+        }
+        recortados.set(maxRenglones - 1, ultimo.stripTrailing() + "…");
+        return recortados;
+    }
+
+    private static int letrasQueEntran(String s, FontMetrics fm, int ancho) {
+        int n = 1;
+        while (n < s.length() && fm.stringWidth(s.substring(0, n + 1)) <= ancho) n++;
+        if (n < s.length() && Character.isLowSurrogate(s.charAt(n))) n++;  // no partir un emoji al medio
+        return n;
+    }
+
     // ---------- Botones chicos (+ / – / ×) ----------
 
     /** Botón redondo y chico para sumar, restar o quitar cantidades. */

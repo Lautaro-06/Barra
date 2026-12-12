@@ -11,8 +11,11 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -23,19 +26,50 @@ import java.util.function.Consumer;
  */
 public final class ProductoCard {
 
+    private static final int ANCHO = 150;
+    private static final int MARGEN = 14;
+
     private ProductoCard() {}
 
     public static JComponent crear(Producto p, Consumer<Producto> alTocar) {
         RoundedPanel tarjeta = new RoundedPanel(new BorderLayout(), 16).setSombra(true);
-        tarjeta.setPreferredSize(new Dimension(150, 104));
-        tarjeta.setBorder(BorderFactory.createEmptyBorder(12, 14, 14, 14));
+        tarjeta.setPreferredSize(new Dimension(ANCHO, 104));
+        tarjeta.setBorder(BorderFactory.createEmptyBorder(12, MARGEN, 14, MARGEN));
 
         boolean vendible = p.disponible && p.stock > 0;
 
-        JLabel nombre = new JLabel("<html><body style='width:120px'>" + UiTheme.escapeHtml(p.nombre) + "</body></html>");
-        nombre.setFont(UiTheme.TEXTO_NEGRITA);
-        nombre.setForeground(UiTheme.TEXTO);
+        // El nombre en hasta dos renglones; si es más largo termina en "…" y se ve entero al pasar el mouse.
+        // Se rearma si la tarjeta cambia de ancho (en la cuenta de una mesa las tarjetas se estiran).
+        JPanel nombre = new JPanel();
+        nombre.setOpaque(false);
+        nombre.setLayout(new BoxLayout(nombre, BoxLayout.Y_AXIS));
         nombre.setAlignmentX(Component.LEFT_ALIGNMENT);
+        int[] anchoArmado = {-1};
+        Runnable armarNombre = () -> {
+            int ancho = (tarjeta.getWidth() > 0 ? tarjeta.getWidth() : ANCHO) - 2 * MARGEN;
+            if (ancho == anchoArmado[0]) return;
+            anchoArmado[0] = ancho;
+            nombre.removeAll();
+            List<String> renglones = UiKit.partirEnRenglones(p.nombre, tarjeta.getFontMetrics(UiTheme.TEXTO_NEGRITA), ancho, 2);
+            for (String renglon : renglones) {
+                JLabel l = new JLabel(renglon);
+                l.setFont(UiTheme.TEXTO_NEGRITA);
+                l.setForeground(UiTheme.TEXTO);
+                l.setAlignmentX(Component.LEFT_ALIGNMENT);
+                nombre.add(l);
+            }
+            String completo = p.nombre == null ? "" : p.nombre.trim().replaceAll("\\s+", " ");
+            tarjeta.setToolTipText(String.join(" ", renglones).equals(completo) ? null : p.nombre);
+            nombre.revalidate();
+            nombre.repaint();
+        };
+        armarNombre.run();
+        tarjeta.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                armarNombre.run();
+            }
+        });
 
         JLabel precio = new JLabel(UiTheme.moneda(p.precio));
         precio.setFont(UiTheme.SUBTITULO);

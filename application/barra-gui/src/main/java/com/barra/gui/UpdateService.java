@@ -134,6 +134,47 @@ public final class UpdateService {
         return Optional.empty();
     }
 
+    /**
+     * Pasa las notas de una versión (el Markdown del CHANGELOG) a texto para mostrar en la app:
+     * títulos sin "#", cada viñeta en un solo renglón con "•", y sin **negritas**, `código` ni
+     * [enlaces](url).
+     */
+    static String notasEnTexto(String markdown) {
+        List<String> salida = new ArrayList<>();
+        StringBuilder bloque = null; // viñeta o párrafo que se está armando
+        for (String cruda : (markdown == null ? "" : markdown).split("\\R", -1)) {
+            String l = cruda.trim();
+            boolean vineta = l.matches("[-*+]\\s+.*");
+            boolean titulo = l.startsWith("#");
+            if (bloque != null && (l.isEmpty() || vineta || titulo)) {
+                salida.add(sinMarcas(bloque));
+                bloque = null;
+            }
+            if (titulo) {
+                if (!salida.isEmpty()) salida.add("");
+                salida.add(sinMarcas(l.replaceFirst("^#+\\s*", "")));
+            } else if (vineta) {
+                bloque = new StringBuilder("• ").append(l.replaceFirst("^[-*+]\\s+", ""));
+            } else if (!l.isEmpty()) {
+                // renglón que sigue a la viñeta o párrafo anterior (el CHANGELOG corta las líneas largas)
+                if (bloque == null) bloque = new StringBuilder(l);
+                else bloque.append(' ').append(l);
+            }
+        }
+        if (bloque != null) salida.add(sinMarcas(bloque));
+        return String.join("\n", salida).trim();
+    }
+
+    private static String sinMarcas(CharSequence texto) {
+        return texto.toString()
+                .replaceAll("\\[([^\\]]+)\\]\\([^)]*\\)", "$1")
+                .replaceAll("\\*\\*(.+?)\\*\\*", "$1")
+                .replaceAll("__(.+?)__", "$1")
+                .replaceAll("`([^`]*)`", "$1")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
     // ---------- Red ----------
 
     /** Última versión publicada, o vacío si no hay, no hay internet o GitHub no contesta. */

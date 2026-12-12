@@ -64,12 +64,35 @@ export function formatearFecha(iso) {
   return d.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
-/** Lista de viñetas ("- algo" o "* algo") de las notas de una versión, sin encabezados. */
+/** Saca las marcas de Markdown que no se van a dibujar: **negrita**, __negrita__, `código` y [enlaces](url). */
+function sinMarcas(texto) {
+  return texto
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Lista de viñetas ("- algo" o "* algo") de las notas de una versión, sin encabezados ni
+ * marcas de Markdown. Los renglones que siguen a una viñeta (el CHANGELOG corta las líneas
+ * largas) se suman a esa viñeta.
+ */
 export function viñetas(notas) {
-  return (notas || "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => /^[-*]\s+/.test(l))
-    .map((l) => l.replace(/^[-*]\s+/, ""))
-    .slice(0, 8);
+  const items = [];
+  let abierta = false;
+  for (const cruda of (notas || "").split(/\r?\n/)) {
+    const l = cruda.trim();
+    if (/^[-*+]\s+/.test(l)) {
+      items.push(l.replace(/^[-*+]\s+/, ""));
+      abierta = true;
+    } else if (!l || l.startsWith("#")) {
+      abierta = false;
+    } else if (abierta) {
+      items[items.length - 1] += " " + l;
+    }
+  }
+  return items.map(sinMarcas).slice(0, 8);
 }

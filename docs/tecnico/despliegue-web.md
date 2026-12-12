@@ -48,7 +48,7 @@ Copiar `barraWebBackend/.env.example` a `barraWebBackend/.env` y completar:
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | `smtp.gmail.com`, `587`, `false` | Servidor de mail. `SMTP_SECURE=true` para el puerto 465. Sin `SMTP_HOST`, los mails se imprimen en la consola |
 | `SMTP_USER`, `SMTP_PASS` | `ventas@…`, `…` | Credenciales SMTP (en Gmail, contraseña de aplicación) |
 | `SMTP_FROM` | `Barra <no-reply@barra.com.ar>` | Remitente de los mails |
-| `DOWNLOAD_URL` | `https://barra.com.ar/downloads/` | Link de descarga que va en el mail de licencia |
+| `DOWNLOAD_URL` | `https://barra.com.ar/descargar` | Link de descarga que va en el mail de licencia. Conviene `/descargar`, que muestra la última versión publicada; `/downloads/` solo lista los archivos incluidos en la web |
 | `ADMIN_USER`, `ADMIN_PASSWORD` | `admin`, `…` | Usuario y contraseña del panel `/admin`. **Cambiar la contraseña de ejemplo** |
 
 El `.env` tiene secretos: está en el `.gitignore` y nunca se sube al repositorio.
@@ -102,6 +102,26 @@ UPDATE planes SET precio_ars = 120000, disponible = true WHERE nombre = 'Max';
 ## 6. Producción
 
 Ejemplo para un servidor Ubuntu (por ejemplo un VPS de 1 GB) con un dominio apuntando a él.
+
+### Instalación automática
+
+[`barraPagina/deploy/instalar-web.sh`](../../barraPagina/deploy/instalar-web.sh) hace los pasos
+6.1 a 6.4 de una vez: instala nginx, MariaDB, Node.js 18+ y certbot, baja `main` en `/opt/barra`,
+crea la base y su usuario (la contraseña se genera sola), arma el `.env` sin claves, compila el
+frontend, deja el backend como servicio, configura nginx, saca el certificado SSL y programa la
+copia diaria de la base. En el servidor:
+
+```bash
+curl -fsSLo instalar-web.sh https://raw.githubusercontent.com/Lautaro-06/Barra/main/barraPagina/deploy/instalar-web.sh
+sudo bash instalar-web.sh
+```
+
+Después hay que cargar en el `.env` las claves de Mercado Pago, el SMTP y `ADMIN_PASSWORD`
+(`sudo nano /opt/barra/barraPagina/barraWebBackend/.env` y `sudo systemctl restart barra-web`).
+Volver a correr el script actualiza la web a lo último de `main` sin tocar el `.env`, la base ni
+la configuración de nginx.
+
+Los pasos a mano, por si se quiere hacer cada parte por separado:
 
 ### 6.1 Frontend
 
@@ -172,7 +192,7 @@ Certificado SSL gratuito con Let's Encrypt: `sudo certbot --nginx -d barra.com.a
 Copia diaria con `cron` (ejemplo a las 4 de la mañana, conservando 14 días):
 
 ```bash
-0 4 * * * mysqldump barra_web | gzip > /var/backups/barra_web_$(date +\%F).sql.gz && find /var/backups -name 'barra_web_*.sql.gz' -mtime +14 -delete
+0 4 * * * umask 077 && mysqldump barra_web | gzip > /var/backups/barra_web_$(date +\%F).sql.gz && find /var/backups -name 'barra_web_*.sql.gz' -mtime +14 -delete
 ```
 
 ## 7. Lista de verificación antes de publicar

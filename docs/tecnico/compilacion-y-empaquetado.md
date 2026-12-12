@@ -128,7 +128,7 @@ wine ../../python/python.exe -m PyInstaller --onefile --name barra-backend run_b
 
 - **Eclipse:** File → Import → Maven → Existing Maven Projects → elegir `application/barra-gui` → Run As → Java Application sobre `Main.java`.
 - **IntelliJ IDEA:** Open → elegir `application/barra-gui/pom.xml` → Run sobre `Main`.
-- **Terminal:** `mvn package` y después `java -jar target/barra-gui-1.0.0.jar`.
+- **Terminal:** `mvn package` y después `java -jar target/barra-gui-1.1.0.jar`.
 
 El backend tiene que estar corriendo en `127.0.0.1:8000` (la URL está fija en `ApiClient.java`).
 
@@ -139,29 +139,40 @@ cd application/barra-gui
 mvn package
 ```
 
-- Resultado: `target/barra-gui-1.0.0.jar` (≈ 100 KB), con `Main-Class: com.barra.gui.Main` en el manifiesto.
+- Resultado: `target/barra-gui-1.1.0.jar` (≈ 100 KB), con `Main-Class: com.barra.gui.Main` en el manifiesto.
 - Compilado para Java 17 (`maven.compiler.source` y `maven.compiler.target` en 17): corre en Java 17, 21 o superior.
-- Se abre con doble clic (si Java está instalado) o con `java -jar barra-gui-1.0.0.jar`.
+- Se abre con doble clic (si Java está instalado) o con `java -jar barra-gui-1.1.0.jar`.
 
 ---
 
 ## 3. Publicar una versión
 
-1. Actualizar el número de versión:
-   - `application/barra-gui/pom.xml` → `<version>`.
-   - Los nombres de los archivos publicados (`-vX.Y.Z`).
-2. Generar el `.exe` (§1.4) y el `.jar` (§2.3).
-3. Renombrarlos y copiarlos a la web:
+Desde la 1.1.0 las versiones se publican solas en GitHub Releases; la aplicación instalada las
+detecta y se actualiza, y la página de descarga lee siempre la última.
 
-   ```text
-   barraPagina/barraWeb/public/downloads/barra-backend-vX.Y.Z.exe
-   barraPagina/barraWeb/public/downloads/barra-gui-vX.Y.Z.jar
+1. Actualizar el número de versión en `application/barra-gui/pom.xml` (`<version>`).
+2. Agregar la sección `## [X.Y.Z] — fecha` en `CHANGELOG.md` (sus viñetas son las novedades que ven
+   los usuarios, tanto en la app como en la web).
+3. Correr la campaña de pruebas (`pruebas/README.md`).
+4. Subir los cambios a `main` y crear el tag:
+
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
    ```
 
-4. Borrar los de la versión anterior de esa carpeta (o dejarlos si se quiere ofrecer la descarga de versiones viejas).
-5. Correr la campaña de pruebas (`pruebas/README.md`).
-6. Registrar los cambios en `CHANGELOG.md`.
-7. Desplegar la web (ver [despliegue de la web](despliegue-web.md)) y, si cambió el link, actualizar `DOWNLOAD_URL`.
+5. El workflow **Versión** (`.github/workflows/release.yml`) corre en `windows-latest`: verifica que
+   el tag coincida con el `pom.xml`, compila el `.jar`, corre las pruebas del actualizador, arma el
+   `.exe` del backend, comprueba que responda en `/health` y publica el Release con
+   `barra-gui-vX.Y.Z.jar`, `barra-backend-vX.Y.Z.exe` y `SHA256SUMS.txt`.
+6. Listo: las instalaciones existentes ofrecen la actualización dentro de las 6 horas y la web
+   muestra la nueva versión. **Sin `SHA256SUMS.txt` la app no instala nada.**
+
+Para probar sin publicar: el mismo workflow corre en ramas `feature/**` o a mano (*Run workflow*) y
+deja los archivos como artefacto, sin crear el Release.
+
+Los archivos de `barraPagina/barraWeb/public/downloads/` quedan como respaldo de la página de descarga
+si GitHub no responde; no hace falta actualizarlos en cada versión.
 
 ---
 

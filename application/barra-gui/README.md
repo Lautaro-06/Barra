@@ -43,7 +43,7 @@ Guía de uso con capturas: [manual de usuario](../../docs/manual-de-usuario.md).
 
 ```bash
 mvn package
-java -jar target/barra-gui-1.0.0.jar
+java -jar target/barra-gui-1.1.0.jar
 ```
 
 **Eclipse:** File → Import → Maven → Existing Maven Projects → elegir esta carpeta
